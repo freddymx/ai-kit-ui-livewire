@@ -16,10 +16,10 @@ No hay **build step**: no hay que compilar JS ni CSS. Toda la lógica RAG (inges
 | Package | Rol | Dependencias clave |
 | --- | --- | --- |
 | `freddymx/ai-kit-core` | RAG engine: ingestion, retrieval, agents + CLI, HTTP API, MCP | — |
-| **`freddymx/ai-kit-ui-livewire`** (este) | Componente chat Livewire 4 | `freddymx/ai-kit-core: ^0.4` |
-| `freddymx/ai-kit-filament` | Admin panel Filament v5 | `freddymx/ai-kit-ui-livewire: ^0.4` y core |
+| **`freddymx/ai-kit-ui-livewire`** (este) | Componente chat Livewire 4 | `freddymx/ai-kit-core: ^0.5` |
+| `freddymx/ai-kit-filament` | Admin panel Filament v5 | `freddymx/ai-kit-ui-livewire: ^0.5` y core |
 
-- Este package **depende de core** `^0.4` (hard dependency) y **Filament depende de este package también** (`^0.4`, ver `../ai-kit-filament/composer.json`). Publicar en orden: core → ui → filament.
+- Este package **depende de core** `^0.5` (hard dependency) y **Filament depende de este package también** (`^0.5`, ver `../ai-kit-filament/composer.json`). Publicar en orden: core → ui → filament.
 - Ambos (UI y Filament) comparten el mismo `SolutionForest\AiKit\Services\ChatService`. Por eso las **4 caras** — UI, CLI, API y MCP — devuelven la misma respuesta: el razonamiento no se duplica en ningún frontend.
 - Ojo con el namespace: el vendor de Composer es `freddymx`, pero el namespace PHP es `SolutionForest\AiKit\Ui\` (histórico; se mantuvo para no romper upgrades). El tag Livewire sigue siendo `ai-kit.chat`.
 - Hasta 0.2 el package se llamaba `solution-forest/ai-kit-ui-livewire`; desde 0.3 es `freddymx/ai-kit-ui-livewire`.
@@ -30,16 +30,16 @@ No hay **build step**: no hay que compilar JS ni CSS. Toda la lógica RAG (inges
 - **Laravel 12 | 13** (`illuminate/support: ^12.0|^13.0`).
 - **Livewire** `^4.4`.
 - **`league/commonmark: ^2.4`** (GFM + Autolink).
-- **`freddymx/ai-kit-core: ^0.4`**.
+- **`freddymx/ai-kit-core: ^0.5`**.
 - Dev: **Pest `^5.0`**, **Testbench `^10.0|^11.0`**, `laravel/boost: ^2.10`, `laravel/pao: ^1.1`.
 - CI corre con PHP 8.5, extensiones `zip, sqlite3, pdo_sqlite`.
 
-`minimum-stability: dev` + `prefer-stable: true`; `dev-main` tiene branch-alias `0.4.x-dev`.
+`minimum-stability: dev` + `prefer-stable: true`; `dev-main` tiene branch-alias `0.5.x-dev`.
 
 ## 4. Estado actual
 
-- Versión publicada: **v0.4.4** (tag presente en el repo).
-- Tests: **11 passed / 32 assertions** (`vendor/bin/pest`).
+- Versión publicada: **v0.5.0** (tag presente en el repo).
+- Tests: **22 passed / 70 assertions** (`vendor/bin/pest`).
 - Capacidades implementadas: `StreamController` + ruta named `ai-kit.stream`, streaming `delta`/`done`, citations con chips y popup, historial por participante, empty state, markdown GFM con HTML escapado, dark mode (`prefers-color-scheme`) y CSS variables `--ck-*`; y una **cabecera grounded** (doble bisel, identidad + colección activa, status pill y acción **New chat**).
 - Historial de fixes de alineación (commits `f5191f0`, `af09f25`, `51d562b`): se fijó `text-align:left!important` en `.ck-root` y `.ck-bubble`, y además en los **elementos markdown hijos** (`.ck-bubble p, ul, ol, li, h1–h6, blockquote, table, th, td, pre, code`). Motivo: las reglas del host sobre `p`/`li` ganaban por especificidad al valor **heredado** de `.ck-bubble`. El test `pins chat text to the left...` congela esos selectores.
 
@@ -96,7 +96,7 @@ composer validate --strict
 - `composer.json` declara un **path repository** en `../ai-kit-core` con `symlink: true`: los cambios cross-package se prueban juntos sin publicar.
 - `composer.lock` está **gitignoreado** (junto con `/vendor/` y `.phpunit.cache`); es library, no se commitea el lock.
 - CI (`.github/workflows/tests.yml`): corre en `release: published` y `workflow_dispatch`, **no en cada push**. Clona el repo hermano con `git clone --depth=1 https://github.com/freddymx/ai-kit-core.git ../ai-kit-core` antes de `composer update` y `vendor/bin/pest`. El clone existe solo por el path repo local.
-- Orden de publicación: **core → ui → filament**. En 0.x, SemVer trata el minor como breaking: `^0.4` significa `>=0.4.0 <0.5.0`. Por eso los tres packages se atan a la misma línea `0.4` y deben actualizarse en lockstep; un core `0.5` no satisfaría este constraint.
+- Orden de publicación: **core → ui → filament**. En 0.x, SemVer trata el minor como breaking: `^0.5` significa `>=0.5.0 <0.6.0`. Por eso los tres packages se atan a la misma línea `0.5` y deben actualizarse en lockstep; un core `0.6` no satisfaría este constraint.
 
 ## 8. Comandos y flujos clave
 
@@ -164,8 +164,8 @@ Checklist:
 
 1. `vendor/bin/pest` → 11 passed / 32 assertions.
 2. `composer validate --strict` → sin errores.
-3. Verificar que `../ai-kit-core` esté alineado en `^0.4` (y Filament en `^0.4` de este package).
-4. `git tag v0.4.x` y push del tag; el workflow dispara con `release: published`.
+3. Verificar que `../ai-kit-core` esté alineado en `^0.5` (y Filament en `^0.5` de este package).
+4. `git tag v0.5.0` y push del tag; el workflow dispara con `release: published`.
 5. Packagist auto-updatea el tag (no hace falta PR manual); confirmar que la versión aparece en `freddymx/ai-kit-ui-livewire`.
 6. Verificación con **instalación limpia**: `composer require freddymx/ai-kit-ui-livewire` en un app Laravel 12/13 fresh, dropear `<livewire:ai-kit.chat />`, probar stream + citas + historial.
 
@@ -175,4 +175,4 @@ Checklist:
 - La UI **no configura modelos ni providers**: eso es responsabilidad de core / Filament AI Settings.
 - Requiere **PHP 8.5** y **Livewire 4**; no hay fallback para versiones anteriores.
 - Potenciales mejoras: tests browser del flujo SSE completo (hoy se tests el dispatch, no el EventSource real), y opción de streams con reconexión.
-- Estado del código y documentación: **25/11/2026** (v0.4.4).
+- Estado del código y documentación: **10/12/2026** (v0.5.0).
