@@ -29,7 +29,7 @@ No hay **build step**: no hay que compilar JS ni CSS. Toda la lógica RAG (inges
 - **PHP** `^8.5`.
 - **Laravel 12 | 13** (`illuminate/support: ^12.0|^13.0`).
 - **Livewire** `^4.4`.
-- **`league/commonmark: ^2.4`** (GFM + Autolink).
+- **`league/commonmark: ^2.10.9`** (GFM + Autolink; el mínimo subió por el advisory de ReDoS de 2.10.8 y anteriores).
 - **`freddymx/ai-kit-core: ^0.5`**.
 - Dev: **Pest `^5.0`**, **Testbench `^10.0|^11.0`**, `laravel/boost: ^2.10`, `laravel/pao: ^1.1`.
 - CI corre con PHP 8.5, extensiones `zip, sqlite3, pdo_sqlite`.
@@ -38,7 +38,7 @@ No hay **build step**: no hay que compilar JS ni CSS. Toda la lógica RAG (inges
 
 ## 4. Estado actual
 
-- Versión publicada: **v0.5.0** (tag presente en el repo).
+- Versión publicada: **v0.5.1** (tag presente en el repo).
 - Tests: **22 passed / 70 assertions** (`vendor/bin/pest`).
 - Capacidades implementadas: `StreamController` + ruta named `ai-kit.stream`, streaming `delta`/`done`, citations con chips y popup, historial por participante, empty state, markdown GFM con HTML escapado, dark mode (`prefers-color-scheme`) y CSS variables `--ck-*`; y una **cabecera grounded** (doble bisel, identidad + colección activa, status pill y acción **New chat**).
 - Historial de fixes de alineación (commits `f5191f0`, `af09f25`, `51d562b`): se fijó `text-align:left!important` en `.ck-root` y `.ck-bubble`, y además en los **elementos markdown hijos** (`.ck-bubble p, ul, ol, li, h1–h6, blockquote, table, th, td, pre, code`). Motivo: las reglas del host sobre `p`/`li` ganaban por especificidad al valor **heredado** de `.ck-bubble`. El test `pins chat text to the left...` congela esos selectores.
